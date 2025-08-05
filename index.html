@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pondicherry Work & Play: Interactive Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Sand & Sea -->
+    <!-- Application Structure Plan: The SPA uses a multi-section, single-page layout with a sticky navigation header for easy access to different parts of the plan: Overview, Itinerary, Costs, and Explore. The 'Overview' provides a quick summary with key stats and a cost distribution chart. The 'Itinerary' uses a tabbed interface to present the daily schedule cleanly. The 'Costs' section features an interactive bar chart to compare budget scenarios. Finally, the 'Explore' section uses cards to showcase attractions. This structure was chosen to transform a linear document into an exploratory, user-friendly dashboard, allowing users to digest information in manageable, interactive chunks rather than a long text scroll. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Cost Breakdown -> Goal: Inform/Compare -> Viz: Donut Chart (Overview) & Interactive Bar Chart (Costs) -> Interaction: Hover tooltips & budget toggle -> Justification: Visualizes expense proportions and allows scenario comparison -> Library: Chart.js.
+        - Report Info: Daily Itinerary -> Goal: Organize/Inform -> Viz: Tabbed timeline with icon cards -> Interaction: Click tabs to switch days -> Justification: Prevents information overload and improves scannability -> Library/Method: Vanilla JS, HTML/CSS.
+        - Report Info: Places to Visit -> Goal: Inform -> Viz: Grid of cards -> Interaction: None -> Justification: Clean, standard presentation for a list of items -> Library/Method: HTML/CSS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8; /* Warm off-white */
+            color: #4A4A4A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #008080; /* Teal */
+            border-bottom-color: #008080;
+        }
+        .tab-btn.active {
+            background-color: #008080;
+            color: #FFFFFF;
+        }
+        .tab-btn {
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 1.25rem;
+            top: 1.25rem;
+            bottom: -1.25rem;
+            width: 2px;
+            background-color: #D1D5DB;
+            transform: translateX(-50%);
+        }
+        .timeline-item:last-child::before {
+            display: none;
+        }
+        .timeline-icon {
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-gray-800">Pondicherry Work & Play</h1>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#overview" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Overview</a>
+                <a href="#itinerary" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Itinerary</a>
+                <a href="#costs" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Costs</a>
+                <a href="#explore" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Explore</a>
+            </div>
+            <div class="md:hidden">
+                <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                    <option value="#overview">Overview</option>
+                    <option value="#itinerary">Itinerary</option>
+                    <option value="#costs">Costs</option>
+                    <option value="#explore">Explore</option>
+                </select>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="overview" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">A Budget-Friendly Escape</h2>
+                <p class="max-w-3xl mx-auto text-gray-600 mb-12">
+                    This interactive plan outlines a 3-day work-cation to Pondicherry from Trivandrum. It's designed for the modern remote worker, blending productivity with cultural immersion and beachside adventure, all while staying on budget. Use this dashboard to explore your trip details.
+                </p>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-left">
+                        <div class="bg-amber-50 p-6 rounded-lg shadow-sm">
+                            <h3 class="font-bold text-lg text-amber-800 mb-2">Estimated Cost</h3>
+                            <p class="text-3xl font-bold text-amber-600">₹3,800 - ₹4,600</p>
+                            <p class="text-sm text-gray-500">per person</p>
+                        </div>
+                        <div class="bg-teal-50 p-6 rounded-lg shadow-sm">
+                            <h3 class="font-bold text-lg text-teal-800 mb-2">Trip Duration</h3>
+                            <p class="text-3xl font-bold text-teal-600">3 Days</p>
+                            <p class="text-sm text-gray-500">2 Nights</p>
+                        </div>
+                        <div class="bg-sky-50 p-6 rounded-lg shadow-sm col-span-1 sm:col-span-2">
+                            <h3 class="font-bold text-lg text-sky-800 mb-2">Budget Goal</h3>
+                            <p class="text-3xl font-bold text-sky-600">Under ₹5,000</p>
+                            <p class="text-sm text-gray-500">Includes a buffer for extras</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Typical Cost Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="costDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="itinerary" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Daily Itinerary</h2>
+                    <p class="max-w-3xl mx-auto text-gray-600">
+                        Here’s a day-by-day plan for your trip. This schedule balances work commitments with ample time for exploration and relaxation. Select a day to view the detailed plan.
+                    </p>
+                </div>
+                <div class="flex justify-center mb-8 space-x-2 md:space-x-4 bg-gray-100 p-2 rounded-full max-w-sm mx-auto">
+                    <button class="tab-btn flex-1 py-2 px-4 rounded-full text-sm md:text-base font-semibold" data-tab="day1">Day 1: Arrival & Work</button>
+                    <button class="tab-btn flex-1 py-2 px-4 rounded-full text-sm md:text-base font-semibold" data-tab="day2">Day 2: Adventure</button>
+                    <button class="tab-btn flex-1 py-2 px-4 rounded-full text-sm md:text-base font-semibold" data-tab="day3">Day 3: Culture & Departure</button>
+                </div>
+
+                <div id="day1" class="tab-content">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="relative timeline-item pb-10">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-sky-500 text-white w-10 h-10 rounded-full flex items-center justify-center">✈️</div>
+                                <h4 class="ml-4 font-bold text-lg">9:00 AM: Arrive & Settle In</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Arrive at Pondicherry/Villupuram station. Take a local auto-rickshaw to your hostel and check in.</p>
+                        </div>
+                        <div class="relative timeline-item pb-10">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-teal-500 text-white w-10 h-10 rounded-full flex items-center justify-center">💻</div>
+                                <h4 class="ml-4 font-bold text-lg">11:00 AM - 4:00 PM: Dedicated Work Session</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Settle into the hostel's common area or rooftop café. Use the free Wi-Fi to be productive.</p>
+                        </div>
+                        <div class="relative timeline-item pb-10">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-amber-500 text-white w-10 h-10 rounded-full flex items-center justify-center">🏛️</div>
+                                <h4 class="ml-4 font-bold text-lg">4:30 PM: Explore French Quarter</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Unwind with a leisurely walk through White Town's charming streets, colonial villas, and chic boutiques.</p>
+                        </div>
+                        <div class="relative timeline-item">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-rose-500 text-white w-10 h-10 rounded-full flex items-center justify-center">🍽️</div>
+                                <h4 class="ml-4 font-bold text-lg">8:30 PM: Dinner</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Enjoy a meal at a local restaurant in the French Quarter to cap off your first day.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="day2" class="tab-content hidden">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="relative timeline-item pb-10">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-green-500 text-white w-10 h-10 rounded-full flex items-center justify-center">🧘</div>
+                                <h4 class="ml-4 font-bold text-lg">8:00 AM: Auroville & Ashram</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Start with a visit to the experimental township of Auroville, followed by a moment of peace at the Sri Aurobindo Ashram.</p>
+                        </div>
+                        <div class="relative timeline-item pb-10">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-sky-500 text-white w-10 h-10 rounded-full flex items-center justify-center">🏄</div>
+                                <h4 class="ml-4 font-bold text-lg">2:30 PM: Water Sports</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Head to Serenity Beach for an afternoon of adventure. Try surfing lessons, kayaking, or canoeing.</p>
+                        </div>
+                        <div class="relative timeline-item">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-rose-500 text-white w-10 h-10 rounded-full flex items-center justify-center">🍽️</div>
+                                <h4 class="ml-4 font-bold text-lg">6:00 PM: Relax & Dine</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Head back to the hostel to freshen up, then explore local eateries near Auroville or in town for dinner.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="day3" class="tab-content hidden">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="relative timeline-item pb-10">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-amber-500 text-white w-10 h-10 rounded-full flex items-center justify-center">☕</div>
+                                <h4 class="ml-4 font-bold text-lg">9:00 AM: Breakfast & Checkout</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Enjoy a final Pondicherry breakfast at a local café before checking out from the hostel.</p>
+                        </div>
+                        <div class="relative timeline-item pb-10">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-indigo-500 text-white w-10 h-10 rounded-full flex items-center justify-center">🖼️</div>
+                                <h4 class="ml-4 font-bold text-lg">10:30 AM: Museum & Market</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Visit the Pondicherry Museum for a glimpse into history, then explore the bustling Goubert Market.</p>
+                        </div>
+                        <div class="relative timeline-item">
+                            <div class="flex items-center">
+                                <div class="timeline-icon bg-sky-500 text-white w-10 h-10 rounded-full flex items-center justify-center">🚂</div>
+                                <h4 class="ml-4 font-bold text-lg">4:00 PM: Depart</h4>
+                            </div>
+                            <p class="ml-14 mt-2 text-gray-600">Head to the station for your overnight train journey back to Trivandrum.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="costs" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Interactive Cost Analysis</h2>
+                    <p class="max-w-3xl mx-auto text-gray-600">
+                        This section provides a detailed breakdown of your estimated expenses. Use the toggle to switch between a "Budget" plan (most affordable options) and a "Comfort" plan (slightly higher-end choices) to see how costs change.
+                    </p>
+                </div>
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex justify-center items-center space-x-4 mb-8">
+                        <span class="font-semibold">Budget</span>
+                        <label for="cost-toggle" class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" value="" id="cost-toggle" class="sr-only peer">
+                            <div class="w-14 h-7 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-teal-600"></div>
+                        </label>
+                        <span class="font-semibold">Comfort</span>
+                    </div>
+                    <div class="chart-container" style="max-width: 800px; height: 400px;">
+                        <canvas id="costComparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="explore" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Key Attractions</h2>
+                    <p class="max-w-3xl mx-auto text-gray-600">
+                        Pondicherry is full of beautiful and interesting places to visit. Here are some of the key attractions mentioned in your itinerary, most of which are free or have a very low entry fee.
+                    </p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <h3 class="font-bold text-lg mb-2">French Quarter (White Town)</h3>
+                        <p class="text-gray-600">Area with pastel-hued villas, charming cafés, and boutiques. Perfect for a relaxing walk.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <h3 class="font-bold text-lg mb-2">Promenade Beach</h3>
+                        <p class="text-gray-600">A 1.5 km waterfront with colonial buildings, statues, and cafés. Closed to traffic in the evenings.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <h3 class="font-bold text-lg mb-2">Auroville</h3>
+                        <p class="text-gray-600">An experimental township focused on human unity. Visit the Matrimandir viewing point and gardens.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <h3 class="font-bold text-lg mb-2">Sri Aurobindo Ashram</h3>
+                        <p class="text-gray-600">A spiritual community offering a tranquil environment for meditation and reflection.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <h3 class="font-bold text-lg mb-2">Serenity Beach</h3>
+                        <p class="text-gray-600">A quiet beach known for its golden sand and as a great spot for learning to surf.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <h3 class="font-bold text-lg mb-2">Pondicherry Museum</h3>
+                        <p class="text-gray-600">Exhibits bronze sculptures, relics, and artifacts from the colonial period.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 Interactive Travel Plan. All rights reserved.</p>
+            <p class="text-sm text-gray-400 mt-2">Designed to make your travel planning easier and more engaging.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const costData = {
+                labels: ['Transport', 'Accommodation', 'Food & Meals', 'Local Transport & Fees', 'Water Sports (Optional)'],
+                budget: [450, 1624, 1200, 500, 500],
+                comfort: [720, 1624, 1200, 500, 1500]
+            };
+
+            const costDistributionCtx = document.getElementById('costDistributionChart').getContext('2d');
+            const costDistributionChart = new Chart(costDistributionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: costData.labels.slice(0, 4),
+                    datasets: [{
+                        label: 'Cost Distribution',
+                        data: costData.budget.slice(0, 4),
+                        backgroundColor: ['#38bdf8', '#2dd4bf', '#f59e0b', '#a78bfa'],
+                        borderColor: '#FDFBF8',
+                        borderWidth: 4,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    family: "'Inter', sans-serif"
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(context.parsed);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            const costComparisonCtx = document.getElementById('costComparisonChart').getContext('2d');
+            const costComparisonChart = new Chart(costComparisonCtx, {
+                type: 'bar',
+                data: {
+                    labels: costData.labels,
+                    datasets: [{
+                        label: 'Budget Plan (INR)',
+                        data: costData.budget,
+                        backgroundColor: 'rgba(56, 189, 248, 0.6)',
+                        borderColor: 'rgba(56, 189, 248, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value / 1000 + 'k';
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(context.parsed.x);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const costToggle = document.getElementById('cost-toggle');
+            costToggle.addEventListener('change', (e) => {
+                const isComfort = e.target.checked;
+                const data = isComfort ? costData.comfort : costData.budget;
+                const label = isComfort ? 'Comfort Plan (INR)' : 'Budget Plan (INR)';
+                const bgColor = isComfort ? 'rgba(34, 197, 94, 0.6)' : 'rgba(56, 189, 248, 0.6)';
+                const brColor = isComfort ? 'rgba(34, 197, 94, 1)' : 'rgba(56, 189, 248, 1)';
+                
+                costComparisonChart.data.datasets[0].data = data;
+                costComparisonChart.data.datasets[0].label = label;
+                costComparisonChart.data.datasets[0].backgroundColor = bgColor;
+                costComparisonChart.data.datasets[0].borderColor = brColor;
+                costComparisonChart.update();
+            });
+
+            const tabs = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(item => item.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const target = tab.getAttribute('data-tab');
+                    tabContents.forEach(content => {
+                        if (content.id === target) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+            tabs[0].click();
+
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.addEventListener('change', () => {
+                window.location.href = mobileNav.value;
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 60) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
